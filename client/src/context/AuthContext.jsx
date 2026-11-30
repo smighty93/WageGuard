@@ -1,17 +1,31 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  changeUserPin,
   clearStoredToken,
   fetchCurrentUser,
   getStoredToken,
   loginUser,
   registerUser,
   setStoredToken,
+  updateUserProfile,
 } from '../services/api';
 import { AuthContext } from './useAuth';
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(() => Boolean(getStoredToken()));
+
+  const refreshUser = useCallback(async () => {
+    try {
+      const data = await fetchCurrentUser();
+      setUser(data.user);
+      return data.user;
+    } catch {
+      clearStoredToken();
+      setUser(null);
+      return null;
+    }
+  }, []);
 
   useEffect(() => {
     const token = getStoredToken();
@@ -49,13 +63,26 @@ export function AuthProvider({ children }) {
     return data.user;
   }, []);
 
+  const updateProfile = useCallback(async (details) => {
+    const data = await updateUserProfile(details);
+    setUser(data.user);
+    return data.user;
+  }, []);
+
+  const changePin = useCallback(async (pins) => {
+    const data = await changeUserPin(pins);
+    return data;
+  }, []);
+
   const logout = useCallback(() => {
     clearStoredToken();
     setUser(null);
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider
+      value={{ user, loading, login, register, logout, updateProfile, changePin, refreshUser }}
+    >
       {children}
     </AuthContext.Provider>
   );

@@ -4,8 +4,12 @@ import express from 'express';
 import mongoose from 'mongoose';
 import { connectDB } from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
+import benchmarkRoutes from './routes/benchmarkRoutes.js';
 import healthRoutes from './routes/healthRoutes.js';
+import insightRoutes from './routes/insightRoutes.js';
 import logRoutes from './routes/logRoutes.js';
+import rightsRoutes from './routes/rightsRoutes.js';
+import { seedBenchmarksIfEmpty } from './services/benchmarkService.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -27,8 +31,11 @@ function requireDb(_req, res, next) {
 }
 
 app.use('/api/health', healthRoutes);
+app.use('/api/rights', rightsRoutes);
 app.use('/api/auth', requireDb, authRoutes);
 app.use('/api/logs', requireDb, logRoutes);
+app.use('/api/benchmarks', requireDb, benchmarkRoutes);
+app.use('/api/insights', requireDb, insightRoutes);
 
 app.use((err, _req, res, _next) => {
   console.error(err);
@@ -37,7 +44,19 @@ app.use((err, _req, res, _next) => {
   });
 });
 
-connectDB();
-app.listen(PORT, () => {
-  console.log(`WageGuard server running on http://localhost:${PORT}`);
-});
+async function startServer() {
+  await connectDB();
+  if (mongoose.connection.readyState === 1) {
+    try {
+      await seedBenchmarksIfEmpty();
+    } catch (e) {
+      console.warn('Benchmark seeding error:', e.message);
+    }
+  }
+
+  app.listen(PORT, () => {
+    console.log(`WageGuard server running on http://localhost:${PORT}`);
+  });
+}
+
+startServer();

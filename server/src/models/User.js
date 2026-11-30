@@ -30,6 +30,17 @@ const userSchema = new mongoose.Schema(
       enum: ['en', 'ta', 'hi'],
       default: 'en',
     },
+    skillLevel: {
+      type: String,
+      enum: ['unskilled', 'semi-skilled', 'skilled', 'highly-skilled'],
+      default: 'unskilled',
+    },
+    employmentCategory: {
+      type: String,
+      trim: true,
+      default: 'Construction / Building Operations',
+      maxlength: 100,
+    },
   },
   {
     timestamps: { createdAt: true, updatedAt: true },

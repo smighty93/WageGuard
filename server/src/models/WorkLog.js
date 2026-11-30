@@ -11,6 +11,8 @@ const workLogSchema = new mongoose.Schema(
     date: {
       type: String,
       required: true,
+      index: true,
+      match: [/^\d{4}-\d{2}-\d{2}$/, 'Date must be in YYYY-MM-DD format'],
     },
     hours: {
       type: Number,
@@ -27,11 +29,13 @@ const workLogSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: 0,
+      default: 0,
     },
     shortfall: {
       type: Number,
       required: true,
       min: 0,
+      default: 0,
     },
     overpaid: {
       type: Boolean,
@@ -41,12 +45,15 @@ const workLogSchema = new mongoose.Schema(
       type: String,
       enum: ['unpaid', 'partial', 'paid'],
       required: true,
+      default: 'unpaid',
+      index: true,
     },
     contractorName: {
       type: String,
       trim: true,
       default: '',
       maxlength: 100,
+      index: true,
     },
     site: {
       type: String,
@@ -54,13 +61,21 @@ const workLogSchema = new mongoose.Schema(
       default: '',
       maxlength: 100,
     },
+    notes: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: 500,
+    },
   },
   {
     timestamps: true,
   }
 );
 
-workLogSchema.index({ user: 1, date: 1 }, { unique: true });
+workLogSchema.index({ user: 1, date: -1 });
+workLogSchema.index({ user: 1, contractorName: 1 });
+workLogSchema.index({ user: 1, status: 1 });
 
 const WorkLog = mongoose.model('WorkLog', workLogSchema);
 

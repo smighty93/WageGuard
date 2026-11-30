@@ -18,13 +18,16 @@ export default function LogWork() {
   const [hours, setHours] = useState('8');
   const [promised, setPromised] = useState('');
   const [received, setReceived] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('cash');
   const [contractorName, setContractorName] = useState('');
   const [site, setSite] = useState('');
+  const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const numericHours = Number(hours);
-  const hoursValid = hours !== '' && Number.isFinite(numericHours) && numericHours > 0 && numericHours <= 24;
+  const hoursValid =
+    hours !== '' && Number.isFinite(numericHours) && numericHours > 0 && numericHours <= 24;
   const promisedAmount = promised === '' ? 0 : Number.parseInt(promised, 10);
   const receivedAmount = received === '' ? 0 : Number.parseInt(received, 10);
   const previewShortfall = Math.max(promisedAmount - receivedAmount, 0);
@@ -65,8 +68,12 @@ export default function LogWork() {
         hours: numericHours,
         promisedAmount,
         receivedAmount,
+        paymentMethod: receivedAmount > 0 ? paymentMethod : undefined,
+        paymentDescription:
+          receivedAmount > 0 ? 'Initial payment received on workday' : undefined,
         contractorName,
         site,
+        notes,
       });
       navigate('/', { replace: true });
     } catch (err) {
@@ -79,7 +86,7 @@ export default function LogWork() {
   return (
     <main className="page-container">
       <section className="card">
-        <div className="row-between">
+        <div className="row-between" style={{ marginBottom: '1rem' }}>
           <button type="button" className="btn-secondary" onClick={goBack}>
             {step === 0 ? 'Cancel' : 'Back'}
           </button>
@@ -87,7 +94,7 @@ export default function LogWork() {
         </div>
 
         {error && (
-          <p className="error-banner" role="alert">
+          <p className="error-banner" role="alert" style={{ marginBottom: '1rem' }}>
             {error}
           </p>
         )}
@@ -132,7 +139,7 @@ export default function LogWork() {
           <div className="stack">
             <div>
               <h1>Promised Amount</h1>
-              <p className="muted">Enter total pay promised for {date} (whole ₹).</p>
+              <p className="muted">Enter total wage promised for {date} (whole ₹).</p>
             </div>
 
             <NumberPad value={promised} onChange={setPromised} maxLength={6} unitPrefix="₹" />
@@ -152,10 +159,26 @@ export default function LogWork() {
           <div className="stack">
             <div>
               <h1>Amount Received</h1>
-              <p className="muted">Enter how much was actually paid so far (whole ₹).</p>
+              <p className="muted">Enter how much was actually paid so far today (whole ₹).</p>
             </div>
 
             <NumberPad value={received} onChange={setReceived} maxLength={6} unitPrefix="₹" />
+
+            {receivedAmount > 0 && (
+              <label className="field">
+                <span>Payment Mode</span>
+                <select
+                  value={paymentMethod}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                >
+                  <option value="cash">Cash</option>
+                  <option value="upi">UPI (GPay / PhonePe / Paytm)</option>
+                  <option value="bank_transfer">Bank Transfer</option>
+                  <option value="cheque">Cheque</option>
+                  <option value="other">Other</option>
+                </select>
+              </label>
+            )}
 
             <button
               type="button"
@@ -178,7 +201,7 @@ export default function LogWork() {
           <form onSubmit={handleSave} className="stack">
             <div>
               <h1>Confirm Workday</h1>
-              <p className="muted">Preview only — final shortfall is calculated on the server.</p>
+              <p className="muted">Review details below. Shortfall is verified by the backend.</p>
             </div>
 
             <dl className="profile-list">
@@ -199,8 +222,10 @@ export default function LogWork() {
                 <dd>₹{receivedAmount}</dd>
               </div>
               <div>
-                <dt>Shortfall Preview</dt>
-                <dd>₹{previewShortfall}</dd>
+                <dt>Shortfall</dt>
+                <dd style={{ color: previewShortfall > 0 ? '#b91c1c' : '#15803d' }}>
+                  ₹{previewShortfall}
+                </dd>
               </div>
               <div>
                 <dt>Status Preview</dt>
@@ -208,34 +233,44 @@ export default function LogWork() {
                   {receivedAmount === 0
                     ? 'Unpaid'
                     : receivedAmount < promisedAmount
-                      ? 'Partial'
-                      : 'Paid'}
+                    ? 'Partial'
+                    : 'Paid'}
                 </dd>
               </div>
             </dl>
 
             <label className="field">
-              <span>Contractor / Employer (optional)</span>
+              <span>Contractor / Employer Name (optional)</span>
               <input
                 type="text"
-                placeholder="e.g. Kumar"
+                placeholder="e.g. Kumar Contractor"
                 value={contractorName}
                 onChange={(e) => setContractorName(e.target.value)}
               />
             </label>
 
             <label className="field">
-              <span>Work Site (optional)</span>
+              <span>Work Site / Location (optional)</span>
               <input
                 type="text"
-                placeholder="e.g. Anna Nagar site"
+                placeholder="e.g. Metro Pillar 42, Anna Nagar"
                 value={site}
                 onChange={(e) => setSite(e.target.value)}
               />
             </label>
 
+            <label className="field">
+              <span>Work Notes / Trade (optional)</span>
+              <textarea
+                placeholder="e.g. Masonry, brickwork on second floor"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                rows={2}
+              />
+            </label>
+
             <button type="submit" className="btn-primary" disabled={submitting}>
-              {submitting ? 'Saving...' : 'Save Workday'}
+              {submitting ? 'Saving Workday...' : 'Save Workday Record'}
             </button>
           </form>
         )}

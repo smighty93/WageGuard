@@ -43,8 +43,10 @@ export function toPublicUser(user) {
     id: String(user._id),
     phone: user.phone,
     name: user.name,
-    state: user.state,
-    preferredLanguage: user.preferredLanguage,
+    state: user.state || '',
+    preferredLanguage: user.preferredLanguage || 'en',
+    skillLevel: user.skillLevel || 'unskilled',
+    employmentCategory: user.employmentCategory || 'Construction / Building Operations',
     createdAt: user.createdAt,
   };
 }
